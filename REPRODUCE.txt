@@ -1,0 +1,163 @@
+LensDesigner Zemax reproduction
+================================
+
+The upstream checkout is Right433/LensAgent, revision 469e6b3. The original
+planner is the LangChain ReAct loop in agent_zemax.py. It retrieves a seed,
+aligns focal length, applies surface edits/local optimization and calls the
+Windows Flask bridge for DLS and final Zemax measurements. self_evolve.py
+extracts and reuses trajectory-based skills when Gemini is configured.
+
+The local LensLib has 166,430 prescriptions. Its FAISS indexes are sharded.
+By default this checkout uses the original asymmetric FOV/F-number distance
+and cached RMS tiebreaker. The local ray tracer then traces up to five shortlisted
+prescriptions at the requested FOV and F-number and sorts valid results by
+worst-field RMS. The retrieval report retains each original shortlist rank,
+three-field RMS, minimum valid ray fraction across wavelengths at each
+field, and candidate trace attempt counts and timings. A compatible merged
+index may be configured with
+LENS_FAISS_DIR and EMB_MODEL after installing faiss-cpu, langchain-community,
+and langchain-huggingface. GEMINI_API_KEY enables top-20 reranking and skill
+distillation. GEMINI_BASE_URL, GEMINI_MODEL_SELECT and GEMINI_MODEL_DISTILL
+are optional overrides for an OpenAI-compatible Gemini endpoint.
+
+The upstream in-house calculator was missing. optical_calculator.py supplies
+geometric spot RMS for the cheap local search and paraxial EFFL for
+scaling. Reported benchmark metrics and the pass decision come from OpticStudio.
+The repository's "test json" is a 200-row development set. The paper's
+120-task LensArena run requires its own testset and the original model setup.
+
+Windows server
+--------------
+
+Use 64-bit Python and a licensed OpticStudio installation with ZOS-API and
+the CDGM glass catalog. On Windows, copy zemax_bridge.py and
+requirements-zemax-bridge.txt from this checkout. In PowerShell:
+
+    py -m pip install -r requirements-zemax-bridge.txt
+    $env:ZEMAX_DIR = 'C:\Program Files\Ansys Zemax OpticStudio 2024 R1.00'
+    py zemax_bridge.py
+
+Set ZEMAX_DIR to the directory containing ZOSAPI.dll and
+ZOSAPI_Interfaces.dll. The bridge tries standalone first, then Interactive
+Extension if the OpticStudio GUI has that option enabled. The server binds
+to 127.0.0.1:5000 by default. Forward that port over a private connection.
+The bridge shares one mutable OpticStudio session, so run one client at a time.
+
+Linux client on MSP3
+--------------------
+
+    cd ~/LENS/Lens/LensDesigner
+    PY=~/.venvs/lensdesigner-zemax/bin/python
+    export ZEMAX_BRIDGE_URL=http://127.0.0.1:5000
+    "$PY" eval.py check-bridge
+    "$PY" eval.py retrieve --query 'FOV=35 F/2.8'
+    "$PY" eval.py local --query 'FOV=42 F/1.9' --output runtime/local.json
+    "$PY" eval.py smoke --query 'FOV=35 F/2.8 RMS<0.05' --output runtime/smoke.json
+
+The local command saves the seed, prepared prescription and refinement receipt.
+Refinement searches the final image gap and the front and rear refracting
+curvatures. It accepts only a lower worst-field RMS with up to 5% degradation
+in any field, up to 1% EFFL drift, and at least the original valid-ray
+fraction in every field. Invalid initial traces get an aperture diagnostic.
+The smoke and agent paths prepare the prescription locally before loading
+it in OpticStudio. Smoke runs five Zemax DLS cycles, records the OpticStudio
+measurements before and after DLS, and downloads smoke.zmx.
+
+To run the language agent, configure the planner API. The paper's planner
+was Qwen3-32B with thinking disabled. The default API URL is a local
+OpenAI-compatible vLLM endpoint at http://127.0.0.1:8000/v1.
+
+    export LENS_LLM_BASE_URL=http://127.0.0.1:8000/v1
+    export LENS_LLM_MODEL=Qwen3-32B
+    "$PY" eval.py design --query 'FOV=35 F/2.8 RMS<0.05' --output runtime/design.json
+    "$PY" eval.py benchmark --testset 'test json' --limit 1 --output runtime/bench.jsonl
+
+LENS_LLM_API_KEY is optional on a local vLLM server. For providers that do
+not accept a Qwen chat-template override, set LENS_LLM_DISABLE_THINKING=0.
+The .env file beside eval.py is also read. To set up on another machine,
+install requirements-zemax-client.txt and set LENS_LIBRARY to a trusted
+local LensLib lenses.pkl. To repeat a run, choose a fresh output name.
+
+INSAIT model gateway
+--------------------
+
+Configure the project .env on the Linux client. Use the gateway URL through
+/compat, the assigned project and user IDs, and the bearer token provided
+for the gateway. For example:
+
+    CF_GATEWAY_BASE_URL=https://gateway.example.com/compat
+    CF_PROJECT_ID=LensDesigner
+    CF_USER_ID=<assigned user ID>
+    OPENAI_API_KEY=<gateway bearer token>
+    MODEL_ID=google-ai-studio/gemini-3.1-pro-preview
+    LENS_LLM_BASE_URL=${CF_GATEWAY_BASE_URL}
+    LENS_LLM_API_KEY=${OPENAI_API_KEY}
+    LENS_LLM_MODEL=${MODEL_ID}
+    LENS_LLM_DISABLE_THINKING=0
+    LENS_LLM_MAX_TOKENS=4096
+    GEMINI_BASE_URL=${CF_GATEWAY_BASE_URL}
+    GEMINI_API_KEY=${OPENAI_API_KEY}
+    GEMINI_MODEL_SELECT=${MODEL_ID}
+    GEMINI_MODEL_DISTILL=${MODEL_ID}
+
+The launcher loads .env and attaches project and user metadata only to
+the configured gateway URL. Run from INSAIT infrastructure. Keep the
+credential in .env or inject it through the shell environment.
+
+Closed-loop Zemax optimization
+------------------------------
+
+With the bridge running and the intended prescription active in OpticStudio,
+use the configured planner to choose each successive DLS round:
+
+    "$PY" eval.py converge --fov 42 --fnum 1.9 --effl 60.0046 \
+        --reference runtime/prior_run/report.json --output runtime/convergence
+
+The reference report checks the active optical metrics before any writes.
+The planner can select 5 or 10 cycles and the nominal or 2% faster aperture
+anchor. The measured worst-field RMS must improve by at least 0.1 um. The
+checks also enforce EFFL/FOV tolerances, limit working F-number regression
+to 0.002 each time, and cap individual field RMS at 10% above the initial
+state. The nominal F-number is a soft optimizer target. The report records
+the actual working F-number so it can be compared to a strict requirement.
+
+The campaign saves initial.zmx, each candidate and best.zmx before stopping
+after three consecutive rejected rounds or eight total rounds by default.
+Rejected candidates may remain active in the Windows session. Open best.zmx
+to recover the selected design. Use a new output directory for each run.
+
+Model-proposed prescription edits
+---------------------------------
+
+The argon_refine tool gives the planner measured two-sided sensitivities
+for finite refracting radii, air gaps and image spacing. It can propose up
+to four bounded edits in one candidate. Dense local tracing accepts a
+candidate only if worst-field RMS improves, focal-length drift is within
+1%, each field stays within 5% of its original RMS, and no field loses
+valid-ray fraction.
+
+    "$PY" eval.py argon-edit --input runtime/seed.json --output runtime/model_edit
+    "$PY" eval.py argon-edit --input runtime/seed.json --backend zemax \
+        --cycles 5 --output runtime/model_edit_zemax
+
+Input must include surfaces and targets with fov, fnum and effl. The Zemax
+mode compares control and model-edited seeds with identical specifications
+and DLS budgets. It saves both endpoints and selects best.zmx using measured
+optical constraints. The last candidate remains active in the live session.
+
+Joint geometry optimization with Zemax
+--------------------------------------
+
+    "$PY" eval.py joint-optimize --input runtime/seed.json \
+        --reference runtime/prior_run/report.json --output runtime/joint_run
+
+The reference must contain the verified DLS endpoint and returned surface
+geometry, with after.zmx in the same directory. Each round reloads the best
+surface geometry, measures a few bounded single-surface perturbations in
+Zemax, and sends those observations and earlier DLS feedback to the model.
+Zemax then measures the model's proposed combinations and polishes the
+best eligible combination. Each round is recorded in report.json.
+The best.zmx copy begins at the original verified endpoint and is replaced
+only when a candidate improves the measured objective and passes the
+first-order and per-field checks. A rejected candidate can remain active
+on the bridge, so open best.zmx to recover the selected endpoint.

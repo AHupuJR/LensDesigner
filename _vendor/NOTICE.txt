@@ -1,0 +1,5 @@
+The least-squares adapter in least_squares.py is adapted from the MIT-licensed
+Optiland project, revision 0b7ae18c.
+Source: https://github.com/optiland/optiland
+Original file: optiland/optimization/optimizer/scipy/least_squares.py
+Copyright (c) 2024 Kramer Harrison. See LICENSE.
