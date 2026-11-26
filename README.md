@@ -1,21 +1,258 @@
-# LensDesigner
-[NeurIPS 2026] LensDesigner Official Codes
+# LensDesigner: A Self-Improving Agent for Optical Lens Design
 
-## Running LensDesigner
+#### Lei Sun, Haoran Liang, Dannong Xu, Yao Gao, Yuyu Geng, Jinjin Gu, Kaiwei Wang, Danda Pani Paudel, Luc Van Gool
 
-LensDesigner retrieves starting prescriptions from LensLib, refines the geometry
-with local ray tracing, and can use a Windows OpticStudio bridge for Zemax DLS
-and final verification.
+**[NeurIPS 2026] Official implementation** · **[Paper (arXiv)](https://arxiv.org/abs/2609.30450)** · **[PDF](https://arxiv.org/pdf/2609.30450)**
 
-1. Install the client dependencies from `requirements-zemax-client.txt`.
-2. Set `LENS_LIBRARY` to a trusted local LensLib `lenses.pkl`.
-3. Use `python eval.py --help` to see the retrieval, local refinement, and Zemax
-   commands. See [REPRODUCE.txt](REPRODUCE.txt) for model and bridge setup.
+### Introduction
 
-The checkout includes a development testset and material data.
+Optical lens design depends on expert experience to choose a starting structure and navigate a difficult optimization space. **LensDesigner** automates this workflow: it retrieves physically compatible seeds from **LensLib100K**, coordinates optical tools using simulation feedback, and accumulates reusable design skills from previous attempts. A curriculum agent proposes increasingly challenging tasks, allowing the system to improve its design strategies without updating model weights. We also introduce **LensArena**, a benchmark of 120 optical design tasks covering conventional and extreme specifications. The work focuses on spherical imaging lenses.
 
-## LensLib
+<p align="center">
+  <img src="figures/teaser.png" alt="LensDesigner mirrors human optical designers through retrieval, simulation, and self-evolution." width="100%">
+</p>
 
-The LensLib prescription library is distributed separately. We will add the
-download link here when it is available. Once downloaded, set `LENS_LIBRARY`
-to the local `lenses.pkl` file.
+*Figure 1 from the paper: from experience-driven manual design to an agent that accumulates optical design skills.*
+
+### News
+
+- **September 2026:** 🎉 Our paper was accepted to **NeurIPS 2026**!
+- **September 24, 2026:** The [arXiv paper](https://arxiv.org/abs/2609.30450) is available.
+
+### Installation
+
+The system has a Python client for retrieval and agent orchestration, and a Windows bridge for Zemax optimization and verification. Retrieval and local refinement can run without Zemax or a planner API. Full agent runs require both an LLM endpoint and the OpticStudio bridge.
+
+#### Client environment
+
+Use a separate **Python 3.12+** environment for the pinned client dependencies:
+
+```bash
+git clone https://github.com/AHupuJR/LensDesigner.git
+cd LensDesigner
+
+conda create -n lensdesigner python=3.12 -y
+conda activate lensdesigner
+python -m pip install -r requirements-zemax-client.txt
+```
+
+The client dependencies include LangChain, NumPy, SciPy, python-dotenv, and Requests. A GPU is needed if you choose to serve the planner locally; an externally hosted model endpoint can also be used.
+
+Download the LensLib prescription library when released (see [Dataset](#dataset)), then point to its local file:
+
+```bash
+export LENS_LIBRARY=/absolute/path/to/LensLib/lenses.pkl
+```
+
+For optional semantic retrieval with a compatible prebuilt FAISS index:
+
+```bash
+python -m pip install faiss-cpu langchain-community langchain-huggingface
+export LENS_FAISS_DIR=/absolute/path/to/faiss_index
+export EMB_MODEL=shibing624/text2vec-base-chinese
+```
+
+The index directory should contain `index.faiss` and `index.pkl`, built with the same embedding model. Numeric retrieval works without this index. Load prescription and index files only from trusted sources.
+
+#### Planner and distillation models
+
+Set the following variables in your shell or in a `.env` file at the repository root:
+
+```bash
+export LENS_LLM_BASE_URL=http://127.0.0.1:8000/v1
+export LENS_LLM_MODEL=Qwen3-32B
+export LENS_LLM_API_KEY=EMPTY
+export LENS_LLM_DISABLE_THINKING=1
+```
+
+The planner expects an OpenAI-compatible endpoint. The paper uses locally served Qwen3-32B with thinking disabled. Set `LENS_LLM_API_KEY` to your provider key when authentication is required. For endpoints that do not support the Qwen chat-template override, set `LENS_LLM_DISABLE_THINKING=0`.
+
+To enable Gemini reranking and trajectory-based skill distillation:
+
+```bash
+export GEMINI_API_KEY=your_gemini_api_key
+export GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+export GEMINI_MODEL_SELECT=gemini-3-flash-preview
+export GEMINI_MODEL_DISTILL=gemini-3-flash-preview
+```
+
+These are the model names used in the paper; use an available compatible endpoint for your deployment.
+
+#### Windows OpticStudio bridge
+
+On a Windows machine, install **64-bit Python** and a licensed **Ansys Zemax OpticStudio** with ZOS-API and the **CDGM glass catalog**. Copy `zemax_bridge.py` and `requirements-zemax-bridge.txt` to that machine and run in PowerShell:
+
+```powershell
+py -m pip install -r requirements-zemax-bridge.txt
+$env:ZEMAX_DIR = 'C:\Program Files\Ansys Zemax OpticStudio 2024 R1.00'
+py zemax_bridge.py
+```
+
+Set `ZEMAX_DIR` to your installation directory containing `ZOSAPI.dll` and `ZOSAPI_Interfaces.dll`. The bridge first attempts a standalone connection, then an Interactive Extension connection if enabled in OpticStudio.
+
+The bridge listens on `127.0.0.1:5000` by default. For a remote Windows host, forward this port over a private connection. On the client:
+
+```bash
+export ZEMAX_BRIDGE_URL=http://127.0.0.1:5000
+python eval.py check-bridge
+```
+
+The bridge shares one OpticStudio session; run one client at a time. See [REPRODUCE.txt](REPRODUCE.txt) for further configuration details.
+
+### Getting Started
+
+#### Minimal example: retrieve a starting lens
+
+After installing the client dependencies and setting `LENS_LIBRARY`:
+
+```bash
+python eval.py retrieve --query 'FOV=35 F/2.8'
+```
+
+This retrieves candidate prescriptions and ranks the shortlist using local ray tracing. It does not require the planner or OpticStudio. The LensLib file is distributed separately and is required for this example.
+
+To refine a retrieved seed locally and save its prescription and measurements:
+
+```bash
+python eval.py local --query 'FOV=35 F/2.8' --output runtime/local.json
+```
+
+#### Run the design agent
+
+With the planner and OpticStudio bridge configured:
+
+```bash
+python eval.py design \
+    --query 'FOV=35 F/2.8 RMS<0.05' \
+    --output runtime/design.json
+```
+
+The agent retrieves a seed, coordinates optical edits and optimization, and reports the final Zemax measurements. `RMS<0.05` specifies an RMS target of 0.05 mm. The JSON summary is saved to `runtime/design.json`, with session artifacts in `runtime/design/`. Choose a fresh output name for each run.
+
+For a fixed smoke check that prepares a seed, runs five Zemax DLS cycles, and saves a `.zmx` prescription:
+
+```bash
+python eval.py smoke \
+    --query 'FOV=35 F/2.8 RMS<0.05' \
+    --output runtime/smoke.json
+```
+
+Use `python eval.py --help` to inspect all commands.
+
+### Method
+
+<p align="center">
+  <img src="figures/method.png" alt="LensDesigner pipeline: optics-aware seed retrieval, orchestration of optical tools, and curriculum-guided skill accumulation and reuse." width="100%">
+</p>
+
+*Figure 3 from the [paper](https://arxiv.org/abs/2609.30450): overview of LensDesigner.*
+
+- **Optics-Aware Retrieval.** LensLib100K supplies structural seeds matched to the requested optical specifications, giving the agent a physically meaningful starting point.
+- **Macro Orchestration and Optical Tools.** The agent aligns focal length, edits lens geometry and materials, and invokes local optimization. Physical checks guide the process, while Zemax provides final verification.
+- **Optics-Aware Self-Evolving.** A curriculum agent proposes tasks near the design agent's capability boundary. Design trajectories connect actions to optical feedback; reflection extracts useful strategies and constraints for a persistent skill library.
+
+In this checkout, the local calculator supports inexpensive geometric spot measurements and seed refinement. Final benchmark metrics and pass decisions come from OpticStudio. Implementation and reproduction details are documented in [REPRODUCE.txt](REPRODUCE.txt).
+
+### Results
+
+**TODO:** Add quantitative comparisons, qualitative lens layouts and spot diagrams, and downloadable result files.
+
+### Dataset
+
+#### LensLib100K
+
+LensLib100K is the optical prescription library introduced in the paper. It supplies initial lens structures for retrieval and subsequent optimization.
+
+**Download: TODO — the library is distributed separately; the download link will be added here.**
+
+Once available, arrange the local files as follows and set `LENS_LIBRARY`:
+
+```text
+datasets/
+└── LensLib100K/
+    └── lenses.pkl
+```
+
+```bash
+export LENS_LIBRARY="$PWD/datasets/LensLib100K/lenses.pkl"
+```
+
+#### LensArena
+
+LensArena contains **120 design tasks**, including wide-angle and large-aperture cases.
+
+**Download: TODO — the paper's benchmark task file will be added here.**
+
+The repository currently includes [`test json`](test%20json), a **200-task development set**. This file is separate from the paper's 120-task LensArena benchmark. Each entry provides an `id`, a `query`, and optional numeric specifications in `target` or `constraints`; the benchmark runner reads `fov`, `fnum`, `effl`, and `rms_target` when supplied.
+
+### Training and Evaluation
+
+#### Training / self-evolution
+
+LensDesigner improves by accumulating skills from design trajectories, without model weight training. Configure `GEMINI_API_KEY` and the model variables above to enable distillation, then run design tasks:
+
+```bash
+export LENS_REPRO_DATA_DIR="$PWD/runtime/self_evolve"
+
+python eval.py design \
+    --query 'FOV=35 F/2.8 RMS<0.05' \
+    --output runtime/self_evolve/task_01.json
+
+python eval.py design \
+    --query 'FOV=42 F/1.9 RMS<0.05' \
+    --output runtime/self_evolve/task_02.json
+```
+
+Eligible trajectories are distilled and deduplicated into `learned_skills.json` under `LENS_REPRO_DATA_DIR`; subsequent sessions reuse this library. Tasks that do not pass the distillation filters may produce no new skill. The curriculum proposal helper is `propose_curriculum()` in [`self_evolve.py`](self_evolve.py); there is no standalone model-training CLI.
+
+#### Evaluation
+
+First check the bridge, then run one development task:
+
+```bash
+python eval.py check-bridge
+python eval.py benchmark \
+    --testset 'test json' \
+    --limit 1 \
+    --output runtime/eval_one.jsonl
+```
+
+Evaluate the full development set by omitting `--limit`:
+
+```bash
+python eval.py benchmark \
+    --testset 'test json' \
+    --output runtime/eval_dev.jsonl
+```
+
+Once the LensArena task file is released, pass its path to `--testset` to evaluate the paper's benchmark. The runner saves one JSONL record per task and a directory of session artifacts. A `verified` status means Zemax measurements were obtained; inspect `passed` separately to determine whether the requested specifications were met.
+
+Design runs can update the skill library when distillation is enabled. For comparable evaluations, use a separate `LENS_REPRO_DATA_DIR` with the same initial skill state for each run and report whether online self-evolution is enabled.
+
+### Citations
+
+If you find this work useful, please cite the arXiv version:
+
+```bibtex
+@misc{sun2026lensdesignerselfimprovingagentoptical,
+      title={LensDesigner: A Self-Improving Agent for Optical Lens Design},
+      author={Lei Sun and Haoran Liang and Dannong Xu and Yao Gao and Yuyu Geng and Jinjin Gu and Kaiwei Wang and Danda Pani Paudel and Luc Van Gool},
+      year={2026},
+      eprint={2609.30450},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2609.30450},
+}
+```
+
+### Contact
+
+Should you have any questions, please feel free to contact [leo_sun@zju.edu.cn](mailto:leo_sun@zju.edu.cn).
+
+### License and Acknowledgement
+
+The [arXiv paper](https://arxiv.org/abs/2609.30450) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The teaser and method figures above are reproduced from Figures 1 and 3 of that paper, respectively, by Lei Sun et al., without modification.
+
+**Code license: TODO.** A project-level code license has not yet been added to this repository. Third-party material retains its own license; see [`_vendor/LICENSE`](_vendor/LICENSE) for the bundled MIT notice.
+
+As described in the paper, LensLib100K construction builds on QGSO, and the self-evolving mechanism draws inspiration from Voyager. We thank the developers of [LangChain](https://github.com/langchain-ai/langchain), [FAISS](https://github.com/facebookresearch/faiss), [text2vec](https://github.com/shibing624/text2vec), and the other tools used in this work. Optical optimization and final verification use Ansys Zemax OpticStudio through ZOS-API; OpticStudio requires its own license.
