@@ -12,5 +12,10 @@ and final verification.
 3. Use `python eval.py --help` to see the retrieval, local refinement, and Zemax
    commands. See [REPRODUCE.txt](REPRODUCE.txt) for model and bridge setup.
 
-The checkout includes a development testset and material data. The LensLib
-prescription library and runtime artifacts are obtained separately.
+The checkout includes a development testset and material data.
+
+## LensLib
+
+The LensLib prescription library is distributed separately. We will add the
+download link here when it is available. Once downloaded, set `LENS_LIBRARY`
+to the local `lenses.pkl` file.

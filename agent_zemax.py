@@ -1,4 +1,5 @@
 import os, sys, ast, copy, pickle, argparse, json
+from heapq import nsmallest
 from pathlib import Path
 from time import perf_counter
 
@@ -276,6 +277,38 @@ def _rerank_at_target(candidates, fov_target, fnum_target):
     return ranked, stats
 
 
+def _numeric_shortlist(lenses, fov_target, fnum_target, limit=20):
+    """Select a bounded optical-distance shortlist in library order on ties."""
+    def distance(lens):
+        d = 0.0
+        # FOV 是主排序键（权重大）
+        if fov_target is not None:
+            fov = lens.get("fov")
+            if fov is None:
+                return 1e9
+            rel = (float(fov) - fov_target) / fov_target
+            d += abs(rel) * 10.0  # 对称惩罚，值大的优先排小，保证 FOV 最近的一定排前面
+        # Fnum 只作次要 tiebreaker（权重小），因为 Fnum 能靠改光阑优化
+        if fnum_target is not None:
+            fnum = lens.get("fnum")
+            if fnum is not None:
+                rel = (float(fnum) - fnum_target) / fnum_target
+                # Fnum 偏大（需扩光阑）惩罚略高于偏小
+                d += abs(rel) * 1.0 if rel > 0 else abs(rel) * 0.5
+        # RMS 只作极小权重
+        rms = lens.get("calc_rms")
+        if rms is not None:
+            d += float(rms) * 0.01
+        return d
+
+    scored = (
+        (distance(lens), index, lens)
+        for index, lens in enumerate(lenses)
+        if lens.get("calc_rms") is not None and lens.get("calc_effl") is not None
+    )
+    return nsmallest(limit, scored, key=lambda item: (item[0], item[1]))
+
+
 @tool
 def rank_by_rms(query: str) -> str:
     """按光学距离检索，再按目标 FOV/F/# 的 本地追迹 RMS 排序。输入: "FOV=35 F/2.8, fnum_tol=0.5"。"""
@@ -301,39 +334,12 @@ def rank_by_rms(query: str) -> str:
             or fnum_target is not None and not 0 < fnum_target):
         return json.dumps({"error": "FOV must be between 0 and 180 degrees and F/# must be positive."})
 
-    # ─── 纯数值近邻：FOV 主导，Fnum 次要 tiebreaker（Fnum 能靠扩光阑优化） ───
-    def _distance(lens, idx):
-        d = 0.0
-        # FOV 是主排序键（权重大）
-        if fov_target is not None and fov_target > 0:
-            fov = lens.get("fov")
-            if fov is None:
-                return 1e9
-            rel = (float(fov) - fov_target) / fov_target
-            d += abs(rel) * 10.0  # 对称惩罚，值大的优先排小，保证 FOV 最近的一定排前面
-        # Fnum 只作次要 tiebreaker（权重小），因为 Fnum 能靠改光阑优化
-        if fnum_target is not None and fnum_target > 0:
-            fnum = lens.get("fnum")
-            if fnum is not None:
-                rel = (float(fnum) - fnum_target) / fnum_target
-                # Fnum 偏大（需扩光阑）惩罚略高于偏小
-                d += abs(rel) * 1.0 if rel > 0 else abs(rel) * 0.5
-        # RMS 只作极小权重
-        rms = lens.get("calc_rms")
-        if rms is not None:
-            d += float(rms) * 0.01
-        return d
-
-    # 全库打分，直接取距离最近的 top20（不过滤，规则：FOV 最接近 → Fnum 最接近）
     if fov_target is None and fnum_target is None:
         return json.dumps({"error": "请先解析需求，再传 FOV=<度> F/<数值>。"})
-    scored_all = []
-    for i, lens in enumerate(ALL_LENSES):
-        if lens.get("calc_rms") is None or lens.get("calc_effl") is None:
-            continue
-        scored_all.append((_distance(lens, i), i, lens))
-    scored_all.sort(key=lambda x: x[0])
-    top20 = [(float(l.get("calc_rms")), {**l, "lens_idx": i}) for _, i, l in scored_all[:20]]
+    top20 = [
+        (float(lens["calc_rms"]), {**lens, "lens_idx": index})
+        for _, index, lens in _numeric_shortlist(ALL_LENSES, fov_target, fnum_target)
+    ]
 
     # 从 top-20 让 Gemini 按 Skill R1 规则选 top-5
     candidates = []
@@ -380,7 +386,8 @@ def rank_by_rms(query: str) -> str:
         id_map = {m["lens_idx"]: (rms, m) for rms, m in top20}
         candidates = [id_map[idx] for idx in dict.fromkeys(selected_ids) if idx in id_map]
     except Exception as e:
-        print(f"[OOD-DEBUG] Gemini 选镜失败，退回数值距离前5: {e}")
+        status = getattr(e, "status_code", None) or type(e).__name__
+        print(f"[OOD-DEBUG] Gemini 选镜失败，退回数值距离前5 ({status})")
     # Fill any slots left by the optional model reranker with numeric neighbors.
     selected = {lens["lens_idx"] for _, lens in candidates}
     candidates = (candidates + [item for item in top20 if item[1]["lens_idx"] not in selected])[:5]
