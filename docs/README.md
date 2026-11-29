@@ -21,7 +21,14 @@ Open http://127.0.0.1:8765/. No build step or JavaScript dependencies are requir
 - Paper images are stored locally in `assets/images/`; attribution is included in the page footer.
 - Keep the Google Drive mirror and LensArena release status consistent with the repository README.
 
-GitHub Pages publishes the `docs/` directory from `main`. Changes are published
-when committed and pushed to that branch. The `.nojekyll` file keeps this a plain
-static site. If the repository is renamed or moved, update the canonical URL and
-Open Graph image URL in `index.html` and the project link in the main README.
+The private LensDesigner repository cannot host Pages on the current GitHub plan.
+The public site is therefore published from the `LensDesigner/` directory of
+`AHupuJR/AHupuJR.github.io`, whose `main` branch is already served by GitHub Pages.
+After editing this source, copy `index.html` and the `assets/` directory into that
+directory in the public homepage repository, then commit and push there. Do not
+copy the Python project or its private configuration files.
+
+If this repository later supports Pages, the same page can be served directly
+from `main:/docs`. The `.nojekyll` file supports plain static hosting. If the URL
+changes, update the canonical URL and Open Graph image URL in `index.html` and
+the project link in the main README.
