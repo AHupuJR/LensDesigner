@@ -1,0 +1,16 @@
+[
+  {
+    "fov": 35,
+    "fnum": 2.8,
+    "effl": 50,
+    "rms_target": 0.05,
+    "rationale": "Illustrative starting task, not a paper benchmark task."
+  },
+  {
+    "fov": 42,
+    "fnum": 1.9,
+    "effl": 60,
+    "rms_target": 0.05,
+    "rationale": "Illustrative wider-field, larger-aperture task."
+  }
+]

@@ -237,7 +237,23 @@ The current runner does not score development-set fields such as `aper`, `fov_mi
 
 ### Training / self-evolution
 
-LensDesigner improves by accumulating skills from design trajectories, without model weight training. Configure `GEMINI_API_KEY` and the model variables above to enable distillation, then run design tasks:
+LensDesigner improves by accumulating skills from design trajectories, without model weight training. With LensLib, the planner, Gemini, and the OpticStudio bridge configured, run the complete automatic curriculum:
+
+```bash
+python train.py --episodes 10 --output runtime/self_evolve
+```
+
+[`train.py`](train.py) proposes tasks, runs the design agent, feeds outcomes back to the curriculum, and distills eligible trajectories into reusable skills. It saves `skills_before.json`, the evolving `learned_skills.json`, and a final `skills_after.json` for frozen inference comparisons. New runs start with empty learned skills; use `--initial-skills path/to/snapshot.json` to initialize from a saved library. Each run needs a new output directory.
+
+To use the supplied illustrative tasks instead of automatic task generation:
+
+```bash
+python train.py --tasks examples/evolution_tasks.json --output runtime/self_evolve_fixed
+```
+
+Add `--dry-run` to inspect the setup without model or OpticStudio calls. See [the self-evolution guide](examples/SELF_EVOLUTION.md) for settings, outputs, failure handling, and before/after inference commands.
+
+You can also run individual design tasks with online skill accumulation:
 
 ```bash
 export LENS_REPRO_DATA_DIR="$PWD/runtime/self_evolve"
@@ -251,7 +267,7 @@ python eval.py design \
     --output runtime/self_evolve/task_02.json
 ```
 
-Eligible trajectories are distilled and deduplicated into `learned_skills.json` under `LENS_REPRO_DATA_DIR`; subsequent sessions reuse this library. Tasks that do not pass the distillation filters may produce no new skill. The examples above use manually specified tasks. The curriculum proposal helper is `propose_curriculum()` in [`self_evolve.py`](self_evolve.py); the CLI does not automatically run a curriculum loop.
+Eligible trajectories are distilled and deduplicated into `learned_skills.json` under `LENS_REPRO_DATA_DIR`; subsequent sessions reuse this library. Tasks that do not pass the distillation filters may produce no new skill. These individual `eval.py design` commands use manually specified tasks; `train.py` connects the curriculum proposal helper in [`self_evolve.py`](self_evolve.py) to a multi-episode loop.
 
 ### Inference before and after self-evolution
 

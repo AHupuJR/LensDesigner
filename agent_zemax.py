@@ -3798,6 +3798,7 @@ def run_agent(question: str, *, targets: dict | None = None) -> str:
                 gemini_api_key  = os.environ.get("GEMINI_API_KEY", ""),
                 gemini_base_url = GEMINI_BASE_URL,
             )
+            _SESSION_CTX["evolution_report"] = report
             if report.get("appended"):
                 new_name = report['new_skill_name']
                 print(f"[self_evolve] ✓ 新增 skill: {new_name}")

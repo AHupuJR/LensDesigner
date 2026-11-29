@@ -23,6 +23,22 @@ SKILLS = {"Skill L-0001: test": {
 }}
 
 
+def load_evolution_module(root, read_only):
+    # Replace only unavailable model/config imports; execute the actual module
+    # and its load/write functions. Postponed annotations also allow these
+    # offline tests to run on hosts older than the supported runtime Python.
+    tools = types.ModuleType("langchain_core.tools")
+    tools.tool = lambda function: function
+    config = types.ModuleType("lensdesigner_config")
+    config.DATA_DIR, config.EMB_MODEL = root, "unused-offline-model"
+    config.GEMINI_BASE_URL, config.gateway_headers = "https://unused.invalid/", lambda _: {}
+    module = types.ModuleType("self_evolve_offline_test")
+    source = (inference.REPO / "self_evolve.py").read_text(encoding="utf-8")
+    with mock.patch.dict(sys.modules, {"langchain_core.tools": tools, "lensdesigner_config": config}), mock.patch.dict(os.environ, {"LENS_SKILLS_READ_ONLY": "1" if read_only else "0"}):
+        exec(compile(source, "self_evolve.py", "exec", flags=__future__.annotations.compiler_flag), module.__dict__)
+    return module
+
+
 class InferenceTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -112,19 +128,7 @@ class SkillMutationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
 
     def load_module(self, read_only):
-        # Replace only unavailable model/config imports; execute the actual module
-        # and its load/write functions. Postponed annotations also allow these
-        # offline tests to run on hosts older than the supported runtime Python.
-        tools = types.ModuleType("langchain_core.tools")
-        tools.tool = lambda function: function
-        config = types.ModuleType("lensdesigner_config")
-        config.DATA_DIR, config.EMB_MODEL = self.root, "unused-offline-model"
-        config.GEMINI_BASE_URL, config.gateway_headers = "https://unused.invalid/", lambda _: {}
-        module = types.ModuleType("self_evolve_offline_test")
-        source = (inference.REPO / "self_evolve.py").read_text(encoding="utf-8")
-        with mock.patch.dict(sys.modules, {"langchain_core.tools": tools, "lensdesigner_config": config}), mock.patch.dict(os.environ, {"LENS_SKILLS_READ_ONLY": "1" if read_only else "0"}):
-            exec(compile(source, "self_evolve.py", "exec", flags=__future__.annotations.compiler_flag), module.__dict__)
-        return module
+        return load_evolution_module(self.root, read_only)
 
     def test_read_only_disables_append_update_and_distillation(self):
         module = self.load_module(True)

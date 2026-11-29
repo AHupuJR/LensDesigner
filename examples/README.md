@@ -32,8 +32,7 @@ examples in `learned_skills.py`.
 
 ## After self-evolution
 
-After running the self-evolution examples in the main README, load the resulting
-snapshot explicitly:
+Run the [self-evolution loop](SELF_EVOLUTION.md) with `python train.py --episodes 10 --output runtime/self_evolve`. It exports `skills_before.json` and `skills_after.json` as well as the working `learned_skills.json` used below. Then load the resulting snapshot explicitly:
 
 ```bash
 python inference.py \

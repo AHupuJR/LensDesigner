@@ -32,6 +32,16 @@
         <tr><th scope="row">LensArena task file</th><td>The paper's 120-task evaluation benchmark.</td><td>Coming soon</td></tr>
       </tbody></table></div>
       <p>Download links and archive details will be added here when those files are released.</p>
+      <h2 class="download-heading">Run self-evolution</h2>
+      <p>The repository includes <code>train.py</code> to run the curriculum, design, feedback, and skill-distillation loop. Configure LensLib, the planner, Gemini, and the OpticStudio bridge first.</p>
+      <pre tabindex="0" aria-label="Self-evolution training commands"><code># Let the curriculum model propose the next design task
+python train.py --episodes 10 --output runtime/self_evolve
+
+# Or accumulate skills from the supplied illustrative tasks
+python train.py --tasks examples/evolution_tasks.json \
+  --output runtime/self_evolve_fixed</code></pre>
+      <p>Each run saves initial and final skill snapshots, curriculum history, per-task results, and accepted skills. This accumulates experience without changing model weights. Add <code>--dry-run</code> to validate the plan without model or OpticStudio calls.</p>
+      <p><a class="text-link" href="https://github.com/AHupuJR/LensDesigner/blob/main/examples/SELF_EVOLUTION.md">Self-evolution setup and complete workflow</a></p>
       <h2 class="download-heading">Inference with a skill snapshot</h2>
       <p>The repository includes <code>inference.py</code> to load a selected skill snapshot into an isolated run directory. Inference freezes the snapshot: it skips new skill distillation and prevents best-RMS updates to existing skills.</p>
       <pre tabindex="0" aria-label="Before and after self-evolution inference commands"><code># Before: no accumulated learned skills

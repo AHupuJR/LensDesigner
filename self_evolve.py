@@ -153,7 +153,7 @@ _CURRICULUM_PROMPT = """你是光学设计专家，提出下一个训练任务�
 3. 规格须光学合理（F#×EFFL >= 20mm，FOV <= 120°）。
 4. 严格返回 JSON（不加 markdown fence）:
 {{
-  "fov":  <半角度 度 浮点>,
+  "fov":  <全视场角 度 浮点，不是半角>,
   "fnum": <F/# 浮点>,
   "effl": <有效焦距 mm 浮点>,
   "rms_target": <目标 RMS mm 浮点>,
@@ -226,6 +226,7 @@ def record_curriculum_result(spec: dict, passed: bool) -> None:
     h.setdefault(key, []).append({**spec, "ts": time.strftime("%Y-%m-%d %H:%M")})
     h["solved"] = h["solved"][-50:]
     h["failed"]  = h["failed"][-50:]
+    history_path.parent.mkdir(parents=True, exist_ok=True)
     history_path.write_text(json.dumps(h, ensure_ascii=False, indent=2))
 
 
@@ -1030,6 +1031,16 @@ def end_session(final_passed: bool,
         _TRAJECTORY.clear()
         return report
 
+    # Every completed attempt informs the curriculum, including reused skills
+    # and trajectories rejected by the distillation filters.
+    try:
+        evidence = _SESSION_CTX.get("zemax_result")
+        passed = evidence.get("passed") is True if evidence else final_passed
+        record_curriculum_result(_SESSION_CTX.get("target_spec", {}), passed)
+        _SESSION_CTX["_curriculum_recorded"] = True
+    except (OSError, ValueError, TypeError) as error:
+        report["history_error"] = str(error)
+
     import sys as _sys2
     if not gemini_api_key:
         print("[self_evolve] ⚠ gemini_api_key 为空", file=_sys2.stderr)
@@ -1052,12 +1063,6 @@ def end_session(final_passed: bool,
     report["appended"]       = ok
     report["new_skill_name"] = new_skill.get("name") if ok else None
     report["reason"]         = msg
-
-    # ① 更新课程历史
-    try:
-        record_curriculum_result(_SESSION_CTX.get("target_spec", {}), final_passed)
-    except Exception:
-        pass
 
     import sys as _sys
     if ok:
