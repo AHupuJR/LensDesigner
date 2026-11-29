@@ -2,7 +2,7 @@
 
 Lei Sun, Haoran Liang, Dannong Xu, Yao Gao, Yuyu Geng, Jinjin Gu, Kaiwei Wang, Danda Pani Paudel, Luc Van Gool
 
-**[NeurIPS 2026] Official implementation** · **[Paper (arXiv)](https://arxiv.org/abs/2609.30450)** · **[PDF](https://arxiv.org/pdf/2609.30450)**
+**[NeurIPS 2026] Official implementation** · **[Project Page](https://ahupujr.github.io/LensDesigner/)** · **[Paper (arXiv)](https://arxiv.org/abs/2609.30450)** · **[PDF](https://arxiv.org/pdf/2609.30450)**
 
 **Release status:** Code and the [LensLib100K download](https://pan.quark.cn/s/50b50d1ee343) are available. A Google Drive mirror will be announced. The paper's LensArena task file is pending release. Download LensLib100K separately before running the retrieval, design, or benchmark examples below.
 

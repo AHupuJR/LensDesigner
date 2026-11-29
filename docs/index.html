@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LensDesigner is a self-improving agent for optical lens design. Discover optics-aware retrieval, simulation-guided design, LensLib100K, and the LensArena benchmark. NeurIPS 2026.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LensDesigner: A Self-Improving Agent for Optical Lens Design">
+  <meta property="og:description" content="An optical design agent that retrieves, designs, reflects, and accumulates experience. NeurIPS 2026.">
+  <meta property="og:url" content="https://ahupujr.github.io/LensDesigner/">
+  <meta property="og:image" content="https://ahupujr.github.io/LensDesigner/assets/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://ahupujr.github.io/LensDesigner/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/main.js" defer></script>
+  <title>LensDesigner: A Self-Improving Agent for Optical Lens Design</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container navigation" aria-label="Main navigation">
+      <a class="wordmark" href="#top" aria-label="LensDesigner home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M16 3c-8 7-8 19 0 26M16 3c8 7 8 19 0 26M3 16h26"/></svg>LensDesigner</a>
+      <div class="nav-links"><a href="#method">Method</a><a href="#datasets">Datasets</a><a href="#results">Results</a><a href="#bibtex">BibTeX</a></div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero container" id="top" aria-labelledby="publication-title">
+      <p class="venue">NeurIPS 2026</p>
+      <h1 id="publication-title"><span class="project-name">LensDesigner</span><span class="publication-subtitle">A Self-Improving Agent for<br class="desktop-break"> Optical Lens Design</span></h1>
+      <div class="authors" aria-label="Authors">
+        <span><a href="https://ahupujr.github.io/">Lei Sun</a><sup>1,*</sup>,</span>
+        <span>Haoran Liang<sup>1,*</sup>,</span>
+        <span>Dannong Xu<sup>1</sup>,</span>
+        <span>Yao Gao<sup>2</sup>,</span>
+        <span>Yuyu Geng<sup>2</sup>,</span>
+        <span>Jinjin Gu<sup>1</sup>,</span>
+        <span><a href="https://wangkaiwei.org/">Kaiwei Wang</a><sup>2,†</sup>,</span>
+        <span>Danda Pani Paudel<sup>1</sup>,</span>
+        <span>Luc Van Gool<sup>1</sup></span>
+      </div>
+      <div class="affiliations"><p><sup>1</sup> INSAIT, Sofia University “St. Kliment Ohridski”</p><p><sup>2</sup> Zhejiang University</p></div>
+      <p class="author-notes">* Equal contribution. <span>† Corresponding author.</span></p>
+      <div class="publication-links" aria-label="Project resources">
+        <a class="button" href="https://arxiv.org/pdf/2609.30450"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></svg>Paper</a>
+        <a class="button" href="https://arxiv.org/abs/2609.30450"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3 12 18M18 3 6 21M8 3h4M12 21h4"/></svg>arXiv</a>
+        <a class="button" href="https://github.com/AHupuJR/LensDesigner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg>Code</a>
+        <a class="button" href="#datasets"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v7c0 4 16 4 16 0v-7"/></svg>Data</a>
+      </div>
+      <p class="hero-summary">From retrieved lens structures to reusable optical design experience.</p>
+      <figure class="teaser">
+        <a class="figure-link" href="assets/images/teaser.png" target="_blank" rel="noopener" aria-label="Open the LensDesigner overview at full resolution"><img src="assets/images/teaser.png" width="1746" height="404" fetchpriority="high" alt="Manual optical design accumulates expertise over years. LensDesigner mirrors this process using optics-aware retrieval, an optical tool suite, and curriculum-guided skill accumulation."></a>
+        <figcaption>LensDesigner mirrors the workflow of experienced optical designers, learning reusable skills through design, simulation, and reflection.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section section-tinted" id="abstract" aria-labelledby="abstract-title">
+      <div class="container reading-width">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>Optical lens design is a difficult, non-convex optimization problem that relies heavily on human experience. LensDesigner is an autonomous agent framework that mirrors the problem-solving workflow of expert opticians. It uses <strong>Optics-Aware Retrieval</strong> to obtain structural seeds from <strong>LensLib100K</strong>, then orchestrates optical tools within an interactive physical simulation environment.</p>
+        <p>A curriculum-guided <strong>self-evolving mechanism</strong> enables the agent to extract, accumulate, and reuse design heuristics from its trajectories, improving its expertise without model weight updates. We evaluate the framework on <strong>LensArena</strong>, a benchmark of 120 diverse optical design tasks that includes challenging wide-angle and large-aperture configurations.</p>
+      </div>
+    </section>
+
+    <section class="section container" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How LensDesigner works</h2>
+      <p class="section-intro">Retrieve a starting structure. Refine it with physical feedback. Turn experience into skills.</p>
+      <figure>
+        <a class="figure-link" href="assets/images/method.png" target="_blank" rel="noopener" aria-label="Open the method diagram at full resolution"><img src="assets/images/method.png" width="1706" height="558" loading="lazy" decoding="async" alt="A target specification enters optics-aware retrieval from LensLib100K. The design agent orchestrates optical tools; self-evolution distills and reuses successful strategies and useful constraints."></a>
+        <figcaption>The framework connects seed retrieval, macro orchestration, and an evolving optical skill library.</figcaption>
+      </figure>
+      <div class="method-columns">
+        <article><h3>Optics-Aware Retrieval</h3><p>Start with physically compatible lens structures. Optical specifications and precomputed simulation feedback guide seed selection from LensLib100K.</p></article>
+        <article><h3>Macro Orchestration</h3><p>Coordinate focal-length alignment, geometry and material edits, local optimization, and Zemax verification under physical constraints.</p></article>
+        <article><h3>Optics-Aware Self-Evolving</h3><p>Reflect on design trajectories, retain useful strategies and failure constraints, and retrieve those skills for future tasks.</p></article>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="self-evolving" aria-labelledby="evolution-title">
+      <div class="container">
+        <h2 id="evolution-title">Learning from design experience</h2>
+        <p class="section-intro reading-width">A curriculum agent proposes progressively harder design tasks. The design agent connects its actions to changes in optical measurements, then distills useful experience into a persistent skill library.</p>
+        <figure>
+          <a class="figure-link" href="assets/images/trajectory.png" target="_blank" rel="noopener" aria-label="Open the self-evolution trajectory at full resolution"><img src="assets/images/trajectory.png" width="1110" height="308" loading="lazy" decoding="async" alt="A design trajectory from the paper illustrating optical refinement and the accumulation and reuse of design experience."></a>
+          <figcaption>An example self-evolution trajectory from the paper. Skills accumulate across tasks without updating the underlying language model's weights.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section container" id="datasets" aria-labelledby="datasets-title">
+      <h2 id="datasets-title">LensLib100K &amp; LensArena</h2>
+      <p class="section-intro">A library to start from. A benchmark to push beyond it.</p>
+      <div class="dataset-layout">
+        <figure>
+          <a class="figure-link" href="assets/images/dataset.png" target="_blank" rel="noopener" aria-label="Open the dataset distributions at full resolution"><img src="assets/images/dataset.png" width="1958" height="681" loading="lazy" decoding="async" alt="Distributions of field of view and F-number in LensLib100K and LensArena, showing the benchmark's more challenging specifications."></a>
+          <figcaption>LensArena extends evaluation to challenging specifications beyond the library's coverage.</figcaption>
+        </figure>
+        <div class="dataset-details">
+          <article><h3>LensLib100K</h3><p>An optical prescription library providing structural seeds for retrieval and subsequent optimization.</p><a class="text-link" href="https://pan.quark.cn/s/50b50d1ee343">Download on Quark Drive (夸克云盘)</a><p class="availability">Google Drive mirror: coming soon.</p></article>
+          <article><h3>LensArena</h3><p>A benchmark of <strong>120 optical design tasks</strong>, spanning conventional and extreme configurations across three difficulty levels.</p><p class="availability">Benchmark task file: coming soon.</p><a class="text-link" href="https://github.com/AHupuJR/LensDesigner#dataset">Dataset setup and release details</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <h2 id="results-title">Qualitative results</h2>
+        <p class="section-intro reading-width">Lens layouts and spot diagrams from the LensArena evaluation. See the paper for quantitative comparisons and the complete experimental setup.</p>
+        <figure>
+          <a class="figure-link" href="assets/images/qualitative.png" target="_blank" rel="noopener" aria-label="Open the qualitative results at full resolution"><img src="assets/images/qualitative.png" width="1248" height="285" loading="lazy" decoding="async" alt="Qualitative comparisons from the paper showing lens structures and spot diagrams for LensDesigner and baseline optical design methods on LensArena."></a>
+          <figcaption>Published LensArena examples comparing optical structures and spot diagrams. Open the image to inspect it at full resolution.</figcaption>
+        </figure>
+        <p class="centered"><a class="text-link" href="https://arxiv.org/html/2609.30450v1#S4">Read the experimental results</a></p>
+      </div>
+    </section>
+
+    <section class="section container reading-width" id="bibtex" aria-labelledby="bibtex-title">
+      <div class="citation-heading"><h2 id="bibtex-title">BibTeX</h2><button type="button" class="copy-button" id="copy-citation" hidden>Copy citation</button></div>
+      <p>If you find this work useful, please cite our paper.</p>
+      <pre tabindex="0" aria-label="BibTeX citation"><code id="citation">@misc{sun2026lensdesignerselfimprovingagentoptical,
+  title={LensDesigner: A Self-Improving Agent for Optical Lens Design},
+  author={Lei Sun and Haoran Liang and Dannong Xu and Yao Gao and
+          Yuyu Geng and Jinjin Gu and Kaiwei Wang and
+          Danda Pani Paudel and Luc Van Gool},
+  year={2026},
+  eprint={2609.30450},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2609.30450},
+}</code></pre>
+      <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="section-tinted">
+    <div class="container reading-width">
+      <p>Questions or potential collaborations? Contact <a href="mailto:leo_sun@zju.edu.cn">leo_sun@zju.edu.cn</a>.</p>
+      <p class="credits">Paper figures © Lei Sun et al., reproduced without modification under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://arxiv.org/abs/2609.30450">Source paper</a>.</p>
+      <p class="credits">Page layout inspired by the <a href="https://ahupujr.github.io/EFNet/">EFNet project page</a> and <a href="https://nerfies.github.io/">Nerfies</a>. <a href="https://github.com/AHupuJR/LensDesigner">View project on GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
