@@ -16,6 +16,7 @@ Open http://127.0.0.1:8765/. No build step or JavaScript dependencies are requir
 ## Edit and publish
 
 - Edit `index.html` for the paper description, authors, links, and citation.
+- Edit `downloads.html` for downloadable results and skill-snapshot release status.
 - Edit `assets/style.css` for desktop and mobile layouts.
 - `assets/main.js` provides the citation copy button. The citation remains readable without JavaScript.
 - Paper images are stored locally in `assets/images/`; attribution is included in the page footer.
@@ -24,7 +25,7 @@ Open http://127.0.0.1:8765/. No build step or JavaScript dependencies are requir
 The private LensDesigner repository cannot host Pages on the current GitHub plan.
 The public site is therefore published from the `LensDesigner/` directory of
 `AHupuJR/AHupuJR.github.io`, whose `main` branch is already served by GitHub Pages.
-After editing this source, copy `index.html` and the `assets/` directory into that
+After editing this source, copy `index.html`, `downloads.html`, and the `assets/` directory into that
 directory in the public homepage repository, then commit and push there. Do not
 copy the Python project or its private configuration files.
 

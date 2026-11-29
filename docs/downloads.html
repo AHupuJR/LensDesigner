@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download LensDesigner paper figures and find release information for LensArena results, optical prescriptions, and self-evolved skill snapshots.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://ahupujr.github.io/LensDesigner/downloads.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <title>Results &amp; Downloads · LensDesigner</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><nav class="container navigation" aria-label="Main navigation"><a class="wordmark" href="./">LensDesigner</a><div class="nav-links"><a href="./#method">Method</a><a href="./#datasets">Datasets</a><a href="./#results">Results</a><a href="./#bibtex">BibTeX</a></div></nav></header>
+  <main id="main">
+    <section class="section container reading-width">
+      <p class="centered"><a href="./">LensDesigner project page</a></p>
+      <h1 class="downloads-title">Results &amp; Downloads</h1>
+      <p>Published paper figures are available below. Full per-task results, Zemax prescriptions, and the paper's evolved skill library have not yet been released.</p>
+      <h2 class="download-heading">Available downloads</h2>
+      <div class="download-table-wrap"><table class="download-table"><thead><tr><th scope="col">Artifact</th><th scope="col">Contents</th><th scope="col">Download</th></tr></thead><tbody>
+        <tr><th scope="row">Qualitative results</th><td>Published lens layouts and spot diagrams; a paper figure, not per-task output files.</td><td><a href="assets/images/qualitative.png" download="LensDesigner-qualitative-results.png">PNG image</a></td></tr>
+        <tr><th scope="row">Self-evolution trajectory</th><td>Published illustration of skill accumulation and reuse.</td><td><a href="assets/images/trajectory.png" download="LensDesigner-self-evolution.png">PNG image</a></td></tr>
+        <tr><th scope="row">Before-learning baseline</th><td>An empty learned-skill library (<code>{}</code>) for the inference example. Built-in optical rules remain active.</td><td><a href="assets/downloads/skills_before.json" download="skills_before.json">JSON snapshot</a></td></tr>
+      </tbody></table></div>
+      <p class="availability">Figures are reproduced without modification from the <a href="https://arxiv.org/abs/2609.30450">paper</a> by Lei Sun et al., under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <h2 class="download-heading">Pending release</h2>
+      <div class="download-table-wrap"><table class="download-table"><thead><tr><th scope="col">Artifact</th><th scope="col">Planned contents</th><th scope="col">Status</th></tr></thead><tbody>
+        <tr><th scope="row">Full LensArena results</th><td>Per-task measurements, lens layouts, spot diagrams, and exported Zemax prescriptions.</td><td>Coming soon</td></tr>
+        <tr><th scope="row">Paper skill snapshots</th><td>The learned-skill libraries used for the paper's before/after self-evolution comparison.</td><td>Coming soon</td></tr>
+        <tr><th scope="row">LensArena task file</th><td>The paper's 120-task evaluation benchmark.</td><td>Coming soon</td></tr>
+      </tbody></table></div>
+      <p>Download links and archive details will be added here when those files are released.</p>
+      <h2 class="download-heading">Inference with a skill snapshot</h2>
+      <p>The repository includes <code>inference.py</code> to load a selected skill snapshot into an isolated run directory. Inference freezes the snapshot: it skips new skill distillation and prevents best-RMS updates to existing skills.</p>
+      <pre tabindex="0" aria-label="Before and after self-evolution inference commands"><code># Before: no accumulated learned skills
+python inference.py \
+  --skills examples/skills_before.json \
+  --query 'FOV=35 F/2.8 RMS&lt;0.05' \
+  --output runtime/inference_before
+
+# After: load your snapshot saved by self-evolution
+python inference.py \
+  --skills runtime/self_evolve/learned_skills.json \
+  --query 'FOV=35 F/2.8 RMS&lt;0.05' \
+  --output runtime/inference_after</code></pre>
+      <p>The second command requires your saved skill file. The repository's two bundled example skills can instead be loaded with <code>--bundled-skills</code>; they are not the paper's complete evolved library. Add <code>--dry-run</code> to check snapshot loading without calling models or OpticStudio.</p>
+      <p><a class="text-link" href="https://github.com/AHupuJR/LensDesigner/blob/main/examples/README.md">Complete inference examples and setup</a></p>
+      <h2 class="download-heading">LensLib100K</h2>
+      <p>The prescription library is available separately: <a class="text-link" href="https://pan.quark.cn/s/50b50d1ee343">Quark Drive (夸克云盘)</a>. The Google Drive mirror is coming soon. This library download is separate from the pending result archives above.</p>
+    </section>
+  </main>
+  <footer class="section-tinted"><div class="container reading-width"><p>Questions? Contact <a href="mailto:leo_sun@zju.edu.cn">leo_sun@zju.edu.cn</a>.</p><p class="credits"><a href="./">Project page</a> · <a href="https://github.com/AHupuJR/LensDesigner">GitHub repository</a> · <a href="https://arxiv.org/abs/2609.30450">Paper</a></p></div></footer>
+</body>
+</html>

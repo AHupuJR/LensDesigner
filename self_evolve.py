@@ -44,6 +44,7 @@ from lensdesigner_config import DATA_DIR, EMB_MODEL, GEMINI_BASE_URL, gateway_he
 # ─────────────────────────── 配置 ────────────────────────────
 LEARNED_PATH        = DATA_DIR / "learned_skills.json"
 SKILL_EMBED_CACHE   = DATA_DIR / "skill_embeddings.pkl"
+SKILLS_READ_ONLY   = os.environ.get("LENS_SKILLS_READ_ONLY", "0") == "1"
 MIN_TRAJ_LEN        = 4
 MIN_RMS_GAIN        = 0.05
 SIM_THRESHOLD       = 0.72
@@ -859,6 +860,8 @@ def _summary_sim(a: str, b: str) -> float:
 
 
 def append_skill(new_skill: dict) -> tuple:
+    if SKILLS_READ_ONLY:
+        return False, "Skill library is read-only during inference"
     name    = new_skill.get("name", "").strip()
     summary = new_skill.get("summary", "").strip()
     if not name:
@@ -921,6 +924,8 @@ def update_skill_best_rms(skill_name: str, achieved_rms: float) -> tuple:
 
     返回 (ok: bool, reason: str)
     """
+    if SKILLS_READ_ONLY:
+        return False, "Skill library is read-only during inference"
     import sys as _sys
     if not skill_name or achieved_rms is None:
         return False, "参数不完整"
@@ -1019,6 +1024,11 @@ def end_session(final_passed: bool,
         "new_skill_name": None,
         "reason":         "",
     }
+
+    if SKILLS_READ_ONLY:
+        report["reason"] = "Skill library is read-only during inference; distillation skipped"
+        _TRAJECTORY.clear()
+        return report
 
     import sys as _sys2
     if not gemini_api_key:

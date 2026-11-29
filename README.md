@@ -179,7 +179,17 @@ In this checkout, the local calculator supports inexpensive geometric spot measu
 
 ## Results
 
-**TODO:** Add quantitative comparisons, qualitative lens layouts and spot diagrams, and downloadable result files.
+Visit the **[Results & Downloads page](https://ahupujr.github.io/LensDesigner/downloads.html)** for available files and release status.
+
+| Artifact | Download / status |
+| --- | --- |
+| Published qualitative lens layouts and spot diagrams | [PNG](https://ahupujr.github.io/LensDesigner/assets/images/qualitative.png) |
+| Published self-evolution trajectory | [PNG](https://ahupujr.github.io/LensDesigner/assets/images/trajectory.png) |
+| Empty learned-skill baseline for inference | [JSON](examples/skills_before.json) |
+| Full LensArena result archive, per-task metrics, and Zemax prescriptions | TODO — pending release |
+| Paper's before/after self-evolution skill snapshots | TODO — pending release |
+
+The available images are figures from the paper, not the full per-task result archive. The Quark link in [Dataset](#dataset) is for LensLib100K, separately from these results.
 
 ## Dataset
 
@@ -243,6 +253,28 @@ python eval.py design \
 
 Eligible trajectories are distilled and deduplicated into `learned_skills.json` under `LENS_REPRO_DATA_DIR`; subsequent sessions reuse this library. Tasks that do not pass the distillation filters may produce no new skill. The examples above use manually specified tasks. The curriculum proposal helper is `propose_curriculum()` in [`self_evolve.py`](self_evolve.py); the CLI does not automatically run a curriculum loop.
 
+### Inference before and after self-evolution
+
+Use [`inference.py`](inference.py) to explicitly load a **frozen learned-skill snapshot**. The launcher isolates each run, records the snapshot hash, and disables both skill distillation and best-RMS updates while retaining skill retrieval and reuse.
+
+```bash
+# Before: no accumulated learned skills (built-in optical rules remain active)
+python inference.py \
+    --skills examples/skills_before.json \
+    --query 'FOV=35 F/2.8 RMS<0.05' \
+    --output runtime/inference_before
+
+# After: use the snapshot created by your self-evolution runs
+python inference.py \
+    --skills runtime/self_evolve/learned_skills.json \
+    --query 'FOV=35 F/2.8 RMS<0.05' \
+    --output runtime/inference_after
+```
+
+The second command requires that the saved skill file exists. To try the **two bundled example skills** instead, replace `--skills ...` with `--bundled-skills`; those examples are not the paper's full evolved library. Add `--dry-run` to prepare and inspect a snapshot without calling models or OpticStudio. Each output directory must be new.
+
+For batch inference, replace `--query ...` with `--testset 'test json' --limit 1` (omit `--limit` for all tasks). Keep the query, model endpoints, LensLib, and retrieval configuration the same across comparisons. See [examples/README.md](examples/README.md) for setup, snapshot formats, and output files.
+
 ### Evaluation
 
 First check the bridge, then run one development task:
@@ -267,7 +299,7 @@ Once the LensArena task file is released, pass its path to `--testset` to evalua
 
 The current verification checks explicitly supplied targets with relative tolerances of 2% for EFFL, 10% for working F-number, and 0.1% for full FOV. The worst RMS across the measured fields must be no larger than `rms_target` when specified. Inspect `zemax.checks` to see which targets were checked. Missing targets are not checked, and `verified` alone does not indicate a successful design. The benchmark command's exit status reports measurement completion, not whether every task passed.
 
-Design runs can update the skill library when distillation is enabled. For comparable evaluations, use a separate `LENS_REPRO_DATA_DIR` with the same initial skill state for each run and report whether online self-evolution is enabled.
+Direct `eval.py design` and `eval.py benchmark` runs can update the skill library when distillation is enabled. Use `inference.py` for comparisons with fixed snapshots; report which snapshot and whether online self-evolution were used.
 
 ## Citations
 
