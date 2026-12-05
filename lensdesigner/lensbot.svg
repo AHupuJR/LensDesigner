@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+ <defs><linearGradient id="head" x1="15" y1="20" x2="66" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#F5F8FF"/><stop offset="1" stop-color="#E7E8F7"/></linearGradient><linearGradient id="iris" x1="25" y1="25" x2="57" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#4C79DC"/><stop offset=".52" stop-color="#6587C8"/><stop offset="1" stop-color="#53A493"/></linearGradient></defs>
+ <path d="M40 19V12" stroke="#52668E" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="8" r="4" fill="#9D99D9"/>
+ <rect x="7" y="35" width="8" height="20" rx="4" fill="#B9C9E6"/><rect x="65" y="35" width="8" height="20" rx="4" fill="#B9C9E6"/>
+ <rect x="14" y="19" width="52" height="51" rx="17" fill="url(#head)" stroke="#546C96" stroke-width="2.4"/>
+ <circle cx="40" cy="41" r="18" fill="white" stroke="#9DB2D5" stroke-width="1.7"/><circle cx="40" cy="41" r="14" fill="url(#iris)"/>
+ <g stroke="#EEF4FF" stroke-width="1.15" opacity=".85"><path d="m40 27 6 10-6 4m13-7H41l-4 7m13 9-6-10h-8m4 15-6-10 6-4m-13 7h12l4-7m-13-9 6 10h8"/></g>
+ <circle cx="40" cy="41" r="6.3" fill="#233957"/><circle cx="44" cy="36" r="2.8" fill="white" opacity=".9"/>
+ <path d="M34 63q6 3 12 0" stroke="#657C9E" stroke-width="2.2" stroke-linecap="round"/>
+ <circle cx="60" cy="28" r="2.5" fill="#52A48E"/>
+</svg>

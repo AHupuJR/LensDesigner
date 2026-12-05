@@ -1,0 +1,564 @@
+{
+  "release": "20261130p3",
+  "checkedAt": "2026-11-30T20:17:11.297038+08:00",
+  "scope": "17 catalogue designs. Geometry and sampled rays are checked in the website engine and native Zemax. These checks are not manufacturing certification.",
+  "cases": [
+    {
+      "id": "biconvex",
+      "name": "Biconvex singlet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 82.38794292703403,
+      "webBeforeRmsUm": 82.38794292703425,
+      "webAfterRmsUm": 37.83838414868489,
+      "nativeRmsUm": 29.167674943762478,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 10,
+        "halfAnglesDeg": [
+          0,
+          3.5,
+          5
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "planoconvex",
+      "name": "Plano-convex singlet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 2595.733167680035,
+      "webBeforeRmsUm": 2595.7331676800354,
+      "webAfterRmsUm": 2595.7331676800354,
+      "nativeRmsUm": 655.9170118447504,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 28,
+        "halfAnglesDeg": [
+          0,
+          9.799999999999999,
+          14
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "meniscus",
+      "name": "Positive meniscus",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 66.03014209529722,
+      "webBeforeRmsUm": 66.03014209529724,
+      "webAfterRmsUm": 36.31000291388953,
+      "nativeRmsUm": 27.53328392840158,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 10,
+        "halfAnglesDeg": [
+          0,
+          3.5,
+          5
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "aspheric",
+      "name": "Aspheric singlet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 40.520591493113265,
+      "webBeforeRmsUm": 40.52059149311327,
+      "webAfterRmsUm": 36.75616350450257,
+      "nativeRmsUm": 14.622968393338098,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 0,
+        "halfAnglesDeg": [
+          0
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "achromat",
+      "name": "Cemented achromat",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 8.388277651956008,
+      "webBeforeRmsUm": 8.388277651956017,
+      "webAfterRmsUm": 6.077914617860921,
+      "nativeRmsUm": 3.731698052389277,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 10,
+        "halfAnglesDeg": [
+          0,
+          3.5,
+          5
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "doublet",
+      "name": "Air-spaced doublet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 0.7174523294096806,
+      "webBeforeRmsUm": 0.7174523294096729,
+      "webAfterRmsUm": 0.7145533998748065,
+      "nativeRmsUm": 0.6033721707106964,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 2,
+        "halfAnglesDeg": [
+          0,
+          0.7,
+          1
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "cooke",
+      "name": "Cooke triplet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 14.866414227687802,
+      "webBeforeRmsUm": 14.866414227687796,
+      "webAfterRmsUm": 14.636732517754975,
+      "nativeRmsUm": 11.54365517498553,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 40,
+        "halfAnglesDeg": [
+          0,
+          14,
+          20
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "apochromat",
+      "name": "Telescope triplet",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 6.220976263202641,
+      "webBeforeRmsUm": 6.220976263202614,
+      "webAfterRmsUm": 6.048181537323849,
+      "nativeRmsUm": 4.486750204622879,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 2,
+        "halfAnglesDeg": [
+          0,
+          0.7,
+          1
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "tessar",
+      "name": "Tessar objective",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 1.391054901001801,
+      "webBeforeRmsUm": 1.3910549010018003,
+      "webAfterRmsUm": 1.323700021032584,
+      "nativeRmsUm": 0.8464827684877092,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 41,
+        "halfAnglesDeg": [
+          0,
+          14.35,
+          20.5
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax real-ray intersections and native prescription; plot rendered by LensDesigner",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "heliar",
+      "name": "Heliar objective",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 0.8497525694992742,
+      "webBeforeRmsUm": 0.8497525694992769,
+      "webAfterRmsUm": 0.6090653946146625,
+      "nativeRmsUm": 0.27629122084105134,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 20,
+        "halfAnglesDeg": [
+          0,
+          7,
+          10
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "gauss",
+      "name": "Double Gauss",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 26.78904645401025,
+      "webBeforeRmsUm": 26.789046454010084,
+      "webAfterRmsUm": 13.140180300900164,
+      "nativeRmsUm": 11.627769478202953,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 28,
+        "halfAnglesDeg": [
+          0,
+          9.799999999999999,
+          14
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "seven",
+      "name": "Seven-element objective",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 24.4509677824776,
+      "webBeforeRmsUm": 24.450967782477594,
+      "webAfterRmsUm": 12.380658442169551,
+      "nativeRmsUm": 13.513701940664696,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 28,
+        "halfAnglesDeg": [
+          0,
+          9.799999999999999,
+          14
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "eight",
+      "name": "Eight-element objective",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 22.66473042271575,
+      "webBeforeRmsUm": 22.664730422715863,
+      "webAfterRmsUm": 12.48310143389269,
+      "nativeRmsUm": 14.130939264184248,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 28,
+        "halfAnglesDeg": [
+          0,
+          9.799999999999999,
+          14
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "petzval",
+      "name": "Petzval objective",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 129.5130163362588,
+      "webBeforeRmsUm": 129.51301633625883,
+      "webAfterRmsUm": 129.51300230736268,
+      "nativeRmsUm": 14.260206636400515,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 14,
+        "halfAnglesDeg": [
+          0,
+          4.8999999999999995,
+          7
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "telephoto",
+      "name": "Telephoto",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 31.572529011757585,
+      "webBeforeRmsUm": 31.572529011757528,
+      "webAfterRmsUm": 24.45197638808695,
+      "nativeRmsUm": 5.890756710129709,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 20,
+        "halfAnglesDeg": [
+          0,
+          7,
+          10
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "retrofocus",
+      "name": "Retrofocus wide-angle",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": false,
+      "cloudRmsUm": 1.1259324720614023,
+      "webBeforeRmsUm": 1.1259324720614006,
+      "webAfterRmsUm": 1.1247302672926323,
+      "nativeRmsUm": 0.8823606485408341,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 60,
+        "halfAnglesDeg": [
+          0,
+          21,
+          30
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    },
+    {
+      "id": "wide100",
+      "name": "100° wide-angle",
+      "cloudPassed": true,
+      "webOptimizationPassed": true,
+      "nativePassed": true,
+      "nativeAccepted": true,
+      "cloudRmsUm": 0.2610019209261176,
+      "webBeforeRmsUm": 0.26100192092611724,
+      "webAfterRmsUm": 0.2155591810208524,
+      "nativeRmsUm": 0.17219326676674943,
+      "nativeMinimumTransmission": 1,
+      "independentMinimumTransmission": 1,
+      "fieldDefinition": {
+        "fullFovDeg": 100,
+        "halfAnglesDeg": [
+          0,
+          35,
+          50
+        ],
+        "normalization": "radial",
+        "normalizedPositions": [
+          0,
+          0.7,
+          1
+        ],
+        "type": "angle"
+      },
+      "plotSources": {
+        "layout": "Zemax native Cross Section Export; ray palette aligned by LensDesigner (native geometry unchanged)",
+        "spots": "Zemax Batch Ray Trace; chart rendered by LensDesigner from native ray intercepts"
+      }
+    }
+  ]
+}
