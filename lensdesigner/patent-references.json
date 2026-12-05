@@ -1,0 +1,84 @@
+{
+  "checkedOn": "2026-11-30",
+  "references": [
+    {
+      "id": "US721240A",
+      "company": "Carl Zeiss",
+      "title": "Photographic objective",
+      "titleZh": "Tessar 经典摄影物镜",
+      "date": "1903-02-24",
+      "summary": "Four lenses arranged across an air-spaced pair and a cemented pair.",
+      "summaryZh": "四片结构结合空气间隔组与胶合组，是研究 Tessar 拓扑的公开来源。",
+      "seed": "tessar",
+      "url": "https://patents.google.com/patent/US721240A/en",
+      "status": "reference",
+      "engineValidated": false
+    },
+    {
+      "id": "US2744446A",
+      "company": "Carl Zeiss Jena",
+      "title": "Corrected three-component objective",
+      "titleZh": "校正型三组摄影物镜",
+      "date": "1956-05-08",
+      "summary": "A Tessar-type arrangement addressing spherical, chromatic and astigmatic aberrations.",
+      "summaryZh": "Tessar 类型布局，讨论球差、色差和像散的校正。",
+      "seed": "tessar",
+      "url": "https://patents.google.com/patent/US2744446A/en",
+      "status": "reference",
+      "engineValidated": false
+    },
+    {
+      "id": "US4240705A",
+      "company": "Canon",
+      "title": "Five-element photographic objective",
+      "titleZh": "扩展 Tessar 五片摄影物镜",
+      "date": "1980-12-23",
+      "summary": "An expanded Tessar with a rear positive element; numerical Example 1 is linked below.",
+      "summaryZh": "扩展 Tessar 后增加正透镜，下方提供实施例 1 的公开参数参考。",
+      "seed": "tessar",
+      "url": "https://patents.google.com/patent/US4240705A/en",
+      "status": "reference",
+      "engineValidated": false
+    },
+    {
+      "id": "US6891684B2",
+      "company": "Canon",
+      "title": "Image-taking lens system",
+      "titleZh": "成像镜头系统",
+      "date": "2005-05-10",
+      "summary": "A multi-unit imaging system with published numerical embodiments.",
+      "summaryZh": "公开了多组式成像结构与数值实施例，用于结构研究参考。",
+      "seed": "gauss",
+      "url": "https://patents.google.com/patent/US6891684B2/en",
+      "status": "reference",
+      "engineValidated": false
+    },
+    {
+      "id": "US9405094B2",
+      "company": "Nikon",
+      "title": "Photographing lens and optical apparatus",
+      "titleZh": "摄影镜头与光学装置",
+      "date": "2016-08-02",
+      "summary": "Photographing-lens embodiments include lens data and optical-system descriptions.",
+      "summaryZh": "提供摄影镜头实施例、镜片参数与系统说明。",
+      "seed": "telephoto",
+      "url": "https://patents.google.com/patent/US9405094B2/en",
+      "status": "reference",
+      "engineValidated": false
+    },
+    {
+      "id": "US9491348B2",
+      "company": "Sony",
+      "title": "Imaging lens and imaging apparatus",
+      "titleZh": "成像镜头与成像装置",
+      "date": "2016-11-08",
+      "summary": "An imaging-lens architecture with positive, negative and positive lens groups.",
+      "summaryZh": "公开正、负、正透镜组构成的成像镜头架构。",
+      "seed": "gauss",
+      "url": "https://patents.google.com/patent/US9491348B2/en",
+      "status": "reference",
+      "engineValidated": false
+    }
+  ],
+  "calculationPolicy": "References are not executable prescriptions. Related seed buttons load the named existing template, not the patent."
+}
