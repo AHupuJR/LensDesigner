@@ -16,7 +16,7 @@ export function zipStored(entries){
  return new Blob([...local,...central,end],{type:'application/zip'});
 }
 function download(filename,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-export function setupArtifacts(){
+export function setupArtifacts(trackDownload){
  let current=null;const $=id=>document.getElementById(id);
  function clear(){current=null;$('native-artifacts').hidden=true;$('native-download-set').disabled=true;for(const id of ['native-layout-image','native-spots-image'])$(id).removeAttribute('src')}
  function show(result){
@@ -33,11 +33,12 @@ export function setupArtifacts(){
   if(layoutSource)layoutSource.textContent=artifacts.layout?.source?.startsWith('Zemax real-ray intersections')?'Layout drawn from native ray intersections.':'Zemax native cross-section export.';
   $('native-artifact-note').textContent=(result.artifactWarnings||[]).join(' ')||(!artifacts.layout||!artifacts.spots?'Run a new native calculation to generate both optical plots.':'ZMX and plots belong to the same native calculation.');
  }
- for(const kind of ['layout','spots'])$('native-download-'+kind).onclick=()=>{const image=current?.artifacts?.[kind];if(image)download(image.filename,new Blob([decode(image.base64)],{type:'image/png'}))};
+ for(const kind of ['layout','spots'])$('native-download-'+kind).onclick=()=>{const image=current?.artifacts?.[kind];if(image){download(image.filename,new Blob([decode(image.base64)],{type:'image/png'}));trackDownload(kind)}};
  $('native-download-set').onclick=()=>{
   if(!current?.nativeFile||!current.artifacts?.layout||!current.artifacts?.spots)return;
   const entries=[[current.filename,nativeBytes(current.nativeFile)],...['layout','spots'].map(kind=>[current.artifacts[kind].filename,decode(current.artifacts[kind].base64)]),['measurements.json',encoder.encode(JSON.stringify({engine:current.engine,inputName:current.inputName,operation:current.operation,method:current.method,units:current.units,metrics:current.metrics,crossEngineValidation:current.crossEngineValidation,physicalValidation:current.physicalValidation,rayValidation:current.rayValidation,websitePhysicalValidation:current.websitePhysicalValidation,rejectionReason:current.rejectionReason,rmsDefinition:current.rmsDefinition,fieldDefinition:current.fieldDefinition,rayColorBy:current.rayColorBy,autoDesign:current.autoDesign,websiteStage:current.websiteStage,websiteRecheck:current.websiteRecheck,optimizationAccepted:current.optimizationAccepted,design:current.design,plotSources:Object.fromEntries(Object.entries(current.artifacts).map(([k,v])=>[k,v.source]))},null,2))]];
   download(current.filename.replace(/\.zmx$/i,'-results.zip'),zipStored(entries));
+  trackDownload('result-set');
  };
  clear();return {show,clear};
 }

@@ -1,11 +1,11 @@
 import {showNativePhysics} from './physical-ui-20261130p3.js';
 import {fieldColor,fieldLabel} from './field-utils-20261130p3.js';
-import {setupArtifacts} from './native-artifacts-20261130p3.js';
+import {setupArtifacts} from './native-artifacts-20261130p3.js?v=20261205c1';
 import {tr} from './i18n-20261201c3.js';
-export function setupZemax({cloud,getDesign,getWebStage,optimizeWebsite,applyNative,validate,commit,activity}) {
+export function setupZemax({cloud,trackDownload,getDesign,getWebStage,optimizeWebsite,applyNative,validate,commit,activity}) {
  const $=id=>document.getElementById(id);
  let running=false,latest=null,submitted=null;
- const artifactUI=setupArtifacts();document.addEventListener('lensdesigner-language-changed',()=>showNativePhysics(latest,tr));
+ const artifactUI=setupArtifacts(trackDownload);document.addEventListener('lensdesigner-language-changed',()=>showNativePhysics(latest,tr));
  const number=(x,p=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:p}):'—';
  async function invoke(action,data={}) {
   const c=await cloud();
@@ -103,7 +103,7 @@ export function setupZemax({cloud,getDesign,getWebStage,optimizeWebsite,applyNat
   const bytes=new Uint8Array(2+latest.nativeFile.length*2);bytes[0]=255;bytes[1]=254;
   for(let i=0;i<latest.nativeFile.length;i++){const code=latest.nativeFile.charCodeAt(i);bytes[2+i*2]=code&255;bytes[3+i*2]=code>>8;}
   const blob=new Blob([bytes],{type:'application/octet-stream'}),url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=latest.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement('a');a.href=url;a.download=latest.filename;a.click();trackDownload('zemax');setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  document.addEventListener('lensdesigner-design-changed',()=>{
   if(running)return;
